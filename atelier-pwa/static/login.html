@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier · The Funky Holders</title>
+<meta name="theme-color" content="#1b1024">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atelier">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1b1024;color:#fff;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px env(safe-area-inset-right) 24px env(safe-area-inset-left)}
+main{width:100%;max-width:380px;text-align:center}
+img{width:170px;height:auto;margin:0 auto 18px;display:block}
+h1{font-size:22px;margin:0 0 6px}
+p{color:#cfc4e6;margin:0 0 22px}
+input{width:100%;padding:15px 16px;border-radius:14px;border:1.5px solid #4b3a6b;background:#261838;color:#fff;font-size:17px;margin-bottom:12px}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:#7c3aed;color:#fff;font-size:17px;font-weight:700}
+button:disabled{opacity:.6}
+.err{color:#fda4af;min-height:22px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/logo.png" alt="The Funky Holders">
+  <h1 id="t">Atelier</h1>
+  <p id="s">Intră cu parola ta.</p>
+  <form id="f">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Parola" required minlength="8">
+    <input id="pw2" type="password" autocomplete="new-password" placeholder="Scrie parola încă o dată" hidden>
+    <button id="b" type="submit">Intră</button>
+  </form>
+  <div class="err" id="e" role="alert"></div>
+</main>
+<script>
+(function(){
+  var setup=false,f=document.getElementById('f'),pw=document.getElementById('pw'),pw2=document.getElementById('pw2'),b=document.getElementById('b'),e=document.getElementById('e');
+  fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    if(d.setup){setup=true;document.getElementById('t').textContent='Bun venit!';document.getElementById('s').textContent='Alege parola cu care vei intra în aplicație. Cel puțin 8 caractere.';pw.autocomplete='new-password';pw2.hidden=false;pw2.required=true;b.textContent='Salvează parola'}
+  });
+  f.addEventListener('submit',function(ev){ev.preventDefault();e.textContent='';
+    if(setup&&pw.value!==pw2.value){e.textContent='Parolele nu sunt la fel.';return}
+    b.disabled=true;
+    fetch(setup?'/api/setup':'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw.value})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
+      .then(function(x){if(x.ok){location.replace('/')}else{e.textContent=x.d.error||'Nu a mers. Încearcă din nou.';b.disabled=false}})
+      .catch(function(){e.textContent='Nu am internet. Încearcă din nou.';b.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>
