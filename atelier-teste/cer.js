@@ -1,0 +1,12 @@
+const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const HTML=process.argv[2],FIX=fs.readFileSync(path.join(__dirname,'fixture.json'),'utf8');
+(async()=>{const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'});r.end(fs.readFileSync(HTML))}).listen(8797);
+const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13']});await c.addInitScript(f=>{if(!localStorage.getItem('tfh-atelier-v1'))localStorage.setItem('tfh-atelier-v1',f)},FIX);
+const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
+await p.goto('http://localhost:8797/#ceramica');await p.waitForTimeout(11500);
+await p.evaluate(()=>document.querySelector('#view [data-act="newRec"]').click());await p.waitForTimeout(400);
+const acts=await p.$$eval('#view [data-act]',a=>[...new Set(a.map(x=>x.dataset.act))]);console.log(acts.join(','));
+const btn=await p.$('#view [data-act="cerSaveRec"]')||await p.$('#view [data-act="saveRec"]');
+const nm=await p.$('[data-bind="D.cer.rd.name"]');if(nm)await nm.fill('Test ceramică');await btn.evaluate(e=>e.click());await p.waitForTimeout(500);
+const s=JSON.parse(await p.evaluate(()=>localStorage.getItem('tfh-atelier-v1')));
+console.log('crecipes:',(s.crecipes||[]).map(r=>r.name),'recipes:',(s.recipes||[]).map(r=>r.name),'errors',errs);await b.close();srv.close()})();
