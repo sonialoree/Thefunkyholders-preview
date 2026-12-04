@@ -1,0 +1,1 @@
+D={'Ieri':['Yesterday','Ieri'],'Pudră AC100':['AC100 powder','Polvere AC100'],'Lichid AC100':['AC100 liquid','Liquido AC100'],'Material nou':['New material','Nuovo materiale'],'Pudră':['Powder','Polvere'],'Apă':['Water','Acqua']}

@@ -1,0 +1,22 @@
+name = "atelier-funky-holders"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "app.thefunkyholders.com", custom_domain = true }
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "atelier-funky-holders"
+database_id = "REPLACE_WITH_D1_ID"
+
+[[kv_namespaces]]
+binding = "BLOBS"
+id = "REPLACE_WITH_KV_ID"
